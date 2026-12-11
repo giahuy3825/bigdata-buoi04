@@ -1,0 +1,52 @@
+$ hdfs dfs -ls /user/hadoopuser/bt04_top10_carrier
+Found 2 items
+-rw-r--r--   2 hadoopuser supergroup          0 2026-12-11 07:52 /user/hadoopuser/bt04_top10_carrier/_SUCCESS
+-rw-r--r--   2 hadoopuser supergroup        100 2026-12-11 07:52 /user/hadoopuser/bt04_top10_carrier/part-r-00000
+$ hdfs dfs -cat /user/hadoopuser/bt04_top10_carrier/part-*
+US,535478
+UA,272646
+WN,259995
+DL,212482
+AA,180695
+CO,129115
+PI,117268
+NW,116467
+TW,115531
+EA,108776
+
+$ pig -x mapreduce -e 'EXPLAIN bt04_top10'
+top10: (Name: LOStore Schema: Carrier#23:chararray,NFlights#35:long)
+        |   |---(Name: LOInnerLoad[0] Schema: group#23:chararray)
+        |   |---dataset: (Name: LOInnerLoad[1] Schema: Year#15:chararray,Month#16:chararray,DayofMonth#17:chararray,DayOfWeek#18:chararray,DepTime#19:chararray,CRSDepTime#20:chararray,ArrTime#21:chararray,CRSArrTime#22:chararray,UniqueCarrier#23:chararray)
+                    |   |---(Name: LOInnerLoad[0] Schema: Year#15:bytearray)
+                    |   |---(Name: LOInnerLoad[1] Schema: Month#16:bytearray)
+                    |   |---(Name: LOInnerLoad[2] Schema: DayofMonth#17:bytearray)
+                    |   |---(Name: LOInnerLoad[3] Schema: DayOfWeek#18:bytearray)
+                    |   |---(Name: LOInnerLoad[4] Schema: DepTime#19:bytearray)
+                    |   |---(Name: LOInnerLoad[5] Schema: CRSDepTime#20:bytearray)
+                    |   |---(Name: LOInnerLoad[6] Schema: ArrTime#21:bytearray)
+                    |   |---(Name: LOInnerLoad[7] Schema: CRSArrTime#22:bytearray)
+                    |   |---(Name: LOInnerLoad[8] Schema: UniqueCarrier#23:bytearray)
+                    |---dataset_raw: (Name: LOLoad Schema: Year#15:bytearray,Month#16:bytearray,DayofMonth#17:bytearray,DayOfWeek#18:bytearray,DepTime#19:bytearray,CRSDepTime#20:bytearray,ArrTime#21:bytearray,CRSArrTime#22:bytearray,UniqueCarrier#23:bytearray)RequiredFields:null
+top10: Store(fakefile:org.apache.pig.builtin.PigStorage) - scope-45
+        |---g: Package(Packager)[tuple]{chararray} - scope-34
+                |---g: Local Rearrange[tuple]{chararray}(false) - scope-35
+                            |---dataset_raw: Load(/dataexpo/{1987,1988,1989,1990,1991,1992,1993,1994,1995,1996}.csv:PigStorage(',')) - scope-0
+# Map Reduce Plan                                  
+MapReduce node scope-46
+Map Plan
+g: Local Rearrange[tuple]{chararray}(false) - scope-86
+    |---Pre Combiner Local Rearrange[tuple]{Unknown} - scope-89
+                |---dataset_raw: Load(/dataexpo/{1987,1988,1989,1990,1991,1992,1993,1994,1995,1996}.csv:PigStorage(',')) - scope-0--------
+g: Local Rearrange[tuple]{chararray}(false) - scope-90
+    |---g: Package(CombinerPackager)[tuple]{chararray} - scope-85--------
+Reduce Plan
+Store(hdfs://hadoop-master:9000/tmp/temp66021618/tmp-58945185:org.apache.pig.impl.io.InterStorage) - scope-47
+    |---g: Package(CombinerPackager)[tuple]{chararray} - scope-34--------
+MapReduce node scope-49
+Map Plan
+o: Local Rearrange[tuple]{tuple}(false) - scope-53
+    |---Load(hdfs://hadoop-master:9000/tmp/temp66021618/tmp-58945185:org.apache.pig.impl.builtin.RandomSampleLoader('org.apache.pig.impl.io.InterStorage','100')) - scope-48--------
+Reduce Plan
+Store(hdfs://hadoop-master:9000/tmp/temp66021618/tmp-1080664586:org.apache.pig.impl.io.InterStorage) - scope-62
+        |---Package(Packager)[tuple]{chararray} - scope-54--------

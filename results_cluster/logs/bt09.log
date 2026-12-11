@@ -1,0 +1,7 @@
+### BT09: 5 chuyen bay co ArrDelay lon nhat
+$ hdfs dfs -cat /user/hadoopuser/bt09_top5_delay_flights/part-*
+1987,12,13,PS,SFO,SNA,1033
+1987,12,23,NW,MSP,DEN,940
+1987,12,15,NW,HNL,SFO,932
+1987,12,28,NW,MEM,OKC,869
+1987,10,30,HP,LAS,ABQ,860

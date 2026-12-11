@@ -1,0 +1,7 @@
+### BT07: Top 5 hang co tong quang duong bay lon nhat
+$ hdfs dfs -cat /user/hadoopuser/bt07_top5_distance/part-*
+US,251883563
+UA,208145946
+AA,135645278
+DL,131831856
+CO,96926082

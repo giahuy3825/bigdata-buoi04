@@ -1,0 +1,11 @@
+(a) pig -x local (1 nam - 1987.csv, 1.31M dong): 6.52 s
+(b) pig -x mapreduce (1 nam - 1987.csv, default_parallel=1): 72.19 s
+(c) pig -x mapreduce (10 nam - 3.56M dong, default_parallel=1): 72.76 s
+(d) pig -x mapreduce (10 nam - 3.56M dong, SET default_parallel 4): 77.54 s
+
+Ket qua Top 5 hang tu Pig (10 nam):
+AA,5.85,177709
+WN,6.57,255073
+US,7.36,520615
+PA (1),7.42,16545
+EA,9.15,105564

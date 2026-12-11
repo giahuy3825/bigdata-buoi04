@@ -1,0 +1,12 @@
+### BT05: 10 tuyen bay (Origin, Dest) nhieu chuyen nhat
+$ hdfs dfs -cat /user/hadoopuser/bt05_top10_route/part-*
+LAX,SFO,13321
+SFO,LAX,10425
+LAX,PHX,9301
+HOU,DAL,8800
+DAL,HOU,8365
+LAS,PHX,6363
+PHX,LAX,6207
+SAN,SFO,5943
+SFO,SAN,5855
+LAS,LAX,5747
