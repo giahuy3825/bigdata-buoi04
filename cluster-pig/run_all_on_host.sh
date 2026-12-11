@@ -63,7 +63,7 @@ declare -A IDS=(
 for yr in 1988 1989 1990 1991 1992 1993 1994 1995 1996; do
   echo \"Downloading \$yr.csv.bz2...\"
   curl -fSL --retry 3 \"https://dataverse.harvard.edu/api/access/datafile/\${IDS[\$yr]}\" -o \"\${yr}.csv.bz2\"
-  (bzcat \"\${yr}.csv.bz2\" | head -n 250001 > \"\${yr}.csv\") || true
+  (bzcat \"\${yr}.csv.bz2\" | head -n 100001 > \"\${yr}.csv\") || true
   rm -f \"\${yr}.csv.bz2\"
 done
 ls -lh /home/hadoopuser/dataexpo_local/*.csv
@@ -80,15 +80,15 @@ echo "=== [BT01] Local Pig DESCRIBE & LIMIT 10 on 1987.csv ==="
 } | tee "$LOG_DIR/bt01.log"
 
 echo "=== [BATCH 1] Running Pig MapReduce multi-query for BT02-BT09 & BT11-BT14 ==="
-run_master "pig -x mapreduce /scripts/batch_class.pig >/tmp/batch_class.out 2>&1" || {
-  run_master "tail -n 60 /tmp/batch_class.out"
+run_master "pig -x mapreduce /scripts/batch_class.pig >/results/logs/batch_class_debug.log 2>&1" || {
+  tail -n 60 "$LOG_DIR/batch_class_debug.log"
   exit 1
 }
 echo "batch_class.pig completed successfully!"
 
 echo "=== [BATCH 2] Running Pig MapReduce multi-query for BT16-BT19 & BT21-BT24 ==="
-run_master "pig -x mapreduce /scripts/batch_home.pig >/tmp/batch_home.out 2>&1" || {
-  run_master "tail -n 60 /tmp/batch_home.out"
+run_master "pig -x mapreduce /scripts/batch_home.pig >/results/logs/batch_home_debug.log 2>&1" || {
+  tail -n 60 "$LOG_DIR/batch_home_debug.log"
   exit 1
 }
 echo "batch_home.pig completed successfully!"

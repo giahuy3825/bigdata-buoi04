@@ -16,14 +16,14 @@ dataset = FILTER dataset_raw BY Year != 'Year';
 valid = FILTER dataset BY (ArrDelay IS NOT NULL) AND (DepDelay IS NOT NULL);
 
 -- BT16: Tong ArrDelay duong theo nam (1987-1996)
-arr_pos = FILTER dataset BY ArrDelay IS NOT NULL AND ArrDelay > 0;
+arr_pos = FOREACH (FILTER dataset BY ArrDelay IS NOT NULL AND ArrDelay > 0) GENERATE Year, ArrDelay;
 g_arr_pos_y = GROUP arr_pos BY Year;
 bt16_res = FOREACH g_arr_pos_y GENERATE group AS Year, SUM(arr_pos.ArrDelay) AS TotalArrDelayMin, COUNT_STAR(arr_pos) AS NLateFlights;
 bt16_ord = ORDER bt16_res BY Year ASC;
 STORE bt16_ord INTO '/user/hadoopuser/bt16_arr_delay_year' USING PigStorage(',');
 
 -- BT17: Ty le huy chuyen theo thang (1-12)
-m_canc = FOREACH dataset GENERATE (int)Month AS Month, (Cancelled == '1' ? 1 : 0) AS IsCanc;
+m_canc = FOREACH dataset GENERATE (int)Month AS Month, (Cancelled == '1' ? 1L : 0L) AS IsCanc;
 g_m_canc = GROUP m_canc BY Month;
 bt17_res = FOREACH g_m_canc GENERATE group AS Month, COUNT_STAR(m_canc) AS TotalFlights, SUM(m_canc.IsCanc) AS CancelledFlights,
            ROUND_TO(100.0 * SUM(m_canc.IsCanc) / COUNT_STAR(m_canc), 3) AS CancelPct;
@@ -31,8 +31,9 @@ bt17_ord = ORDER bt17_res BY Month ASC;
 STORE bt17_ord INTO '/user/hadoopuser/bt17_cancel_rate_month' USING PigStorage(',');
 
 -- BT18: 10 san bay den (Dest) dong nhat
-g_dest = GROUP dataset BY Dest;
-dest_cnt = FOREACH g_dest GENERATE group AS Dest, COUNT_STAR(dataset) AS NFlights;
+d_proj = FOREACH dataset GENERATE Dest;
+g_dest = GROUP d_proj BY Dest;
+dest_cnt = FOREACH g_dest GENERATE group AS Dest, COUNT_STAR(d_proj) AS NFlights;
 dest_ord = ORDER dest_cnt BY NFlights DESC;
 bt18_top10 = LIMIT dest_ord 10;
 STORE bt18_top10 INTO '/user/hadoopuser/bt18_top10_dest' USING PigStorage(',');
@@ -55,23 +56,23 @@ g_co_c = GROUP co_min BY Carrier;
 bt21_res = FOREACH g_co_c {
     s = ORDER co_min BY AvgArrDelay DESC;
     top1 = LIMIT s 1;
-    GENERATE FLATTEN(top1);
+    GENERATE FLATTEN(top1) AS (Carrier, Origin, AvgArrDelay, NFlights);
 };
-bt21_ord = ORDER bt21_res BY top1::AvgArrDelay DESC;
+bt21_ord = ORDER bt21_res BY AvgArrDelay DESC;
 STORE bt21_ord INTO '/user/hadoopuser/bt21_worst_origin_per_carrier' USING PigStorage(',');
 
--- BT22: Xu huong ty le chuyen tre ArrDelay > 15 phut theo nam (loai chuyen huy va ArrDelay null)
+-- BT22: Xu huong ty le chuyen tre ArrDelay > 15 phut theo nam
 not_canc = FILTER dataset BY (Cancelled != '1') AND (ArrDelay IS NOT NULL);
-y_late15 = FOREACH not_canc GENERATE Year, (ArrDelay > 15 ? 1 : 0) AS IsLate15;
+y_late15 = FOREACH not_canc GENERATE Year, (ArrDelay > 15 ? 1L : 0L) AS IsLate15;
 g_y_l15 = GROUP y_late15 BY Year;
 bt22_res = FOREACH g_y_l15 GENERATE group AS Year, COUNT_STAR(y_late15) AS ValidFlights, SUM(y_late15.IsLate15) AS Late15Flights,
            ROUND_TO(100.0 * SUM(y_late15.IsLate15) / COUNT_STAR(y_late15), 2) AS Late15Pct;
 bt22_ord = ORDER bt22_res BY Year ASC;
 STORE bt22_ord INTO '/user/hadoopuser/bt22_late15_trend_year' USING PigStorage(',');
 
--- BT23: Danh gia chat luong du lieu (ty le thieu ArrDelay/DepDelay theo nam + so sanh loai bo vs thay bang 0)
+-- BT23: Danh gia chat luong du lieu (NA/null vs thay bang 0)
 na_flag = FOREACH dataset GENERATE Year,
-          ((ArrDelay IS NULL OR DepDelay IS NULL) ? 1 : 0) AS IsMissing,
+          ((ArrDelay IS NULL OR DepDelay IS NULL) ? 1L : 0L) AS IsMissing,
           ArrDelay,
           (ArrDelay IS NULL ? 0 : ArrDelay) AS ArrDelayZero;
 g_na_y = GROUP na_flag BY Year;
