@@ -1,0 +1,56 @@
+services:
+  hadoop-master:
+    build: .
+    image: huit-hadoop-pig:3.3.6-0.17.0
+    container_name: hadoop-master
+    hostname: hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.29.0.10
+    extra_hosts:
+      - "hadoop-master:172.29.0.10"
+      - "hadoop-slave1:172.29.0.11"
+      - "hadoop-slave2:172.29.0.12"
+    ports:
+      - "9870:9870"
+      - "8088:8088"
+      - "19888:19888"
+      - "9000:9000"
+    volumes:
+      - ../results_cluster:/results
+      - ./scripts:/scripts:ro
+
+  hadoop-slave1:
+    image: huit-hadoop-pig:3.3.6-0.17.0
+    container_name: hadoop-slave1
+    hostname: hadoop-slave1
+    depends_on:
+      - hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.29.0.11
+    extra_hosts:
+      - "hadoop-master:172.29.0.10"
+      - "hadoop-slave1:172.29.0.11"
+      - "hadoop-slave2:172.29.0.12"
+
+  hadoop-slave2:
+    image: huit-hadoop-pig:3.3.6-0.17.0
+    container_name: hadoop-slave2
+    hostname: hadoop-slave2
+    depends_on:
+      - hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.29.0.12
+    extra_hosts:
+      - "hadoop-master:172.29.0.10"
+      - "hadoop-slave1:172.29.0.11"
+      - "hadoop-slave2:172.29.0.12"
+
+networks:
+  hadoop-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/16

@@ -1,0 +1,74 @@
+name: Apache Pig Buoi 04 Lab (BT01-BT25)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: buoi04-ci
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  run-pig-bt01-bt25:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python Pillow for terminal screenshots
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install pillow
+
+      - name: Prepare results directory
+        run: |
+          mkdir -p results_cluster/logs results_cluster/screenshots results_cluster/pig_outputs
+          chmod -R 777 results_cluster
+          chmod +x cluster-pig/entrypoint.sh cluster-pig/run_all_on_host.sh
+
+      - name: Build and start 3-node Hadoop-Pig-Spark cluster
+        run: |
+          docker compose -f cluster-pig/docker-compose.yml build hadoop-master
+          docker compose -f cluster-pig/docker-compose.yml up -d --no-build
+          sleep 5
+          docker ps
+
+      - name: Execute BT01 to BT25 on 3-node cluster
+        run: |
+          bash cluster-pig/run_all_on_host.sh
+
+      - name: Render terminal screenshots from real logs
+        if: always()
+        run: |
+          python3 cluster-pig/render_terminal_screenshots.py
+          ls -lh results_cluster/screenshots/
+
+      - name: Upload cluster results artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pig-buoi04-results
+          path: results_cluster/
+          retention-days: 14
+
+      - name: Publish results_cluster to results branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan results
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f results_cluster/
+          git commit -m "CI results for Buoi 04 BT01-BT25"
+          git push -f origin results
+
+      - name: Tear down Docker cluster
+        if: always()
+        run: |
+          docker compose -f cluster-pig/docker-compose.yml down -v
