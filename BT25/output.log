@@ -1,0 +1,19 @@
+$ spark-submit --master 'local[*]' /scripts/bt25_pyspark.py
++-------+------+--------+
+|Carrier|AvgArr|NFlights|
++-------+------+--------+
+|AA     |5.85  |177709  |
+|WN     |6.57  |255073  |
+|US     |7.36  |520615  |
+|PA (1) |7.42  |16545   |
+|EA     |9.15  |105564  |
++-------+------+--------+
+
+PySpark execution time: 5.79 s
+
+### Doi chieu ket qua tu Apache Pig (bai3_best5_carrier):
+AA,5.85,177709
+WN,6.57,255073
+US,7.36,520615
+PA (1),7.42,16545
+EA,9.15,105564

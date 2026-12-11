@@ -1,0 +1,16 @@
+### BT21: San bay xuat phat co ArrDelay TB cao nhat cua moi hang
+$ hdfs dfs -cat /user/hadoopuser/bt21_worst_origin_per_carrier/part-*
+PS,GEG,38.14,170
+TW,ANC,32.44,61
+DL,OGG,29.83,76
+UA,ACV,24.47,358
+CO,DSM,22.96,222
+PA (1),ATL,22.85,244
+HP,ATL,22.68,120
+AS,PSP,22.48,403
+NW,JFK,21.03,369
+EA,SJU,18.4,1490
+AA,HDN,15.84,56
+PI,BOS,15.75,2494
+WN,BWI,14.02,488
+US,PSP,13.13,117

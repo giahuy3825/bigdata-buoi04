@@ -1,0 +1,6 @@
+### BT17: Ty le huy chuyen theo thang (1-12)
+$ hdfs dfs -cat /user/hadoopuser/bt17_cancel_rate_month/part-*
+1,900000,24685,2.743
+10,448620,3001,0.669
+11,422803,5191,1.228
+12,440403,11493,2.61

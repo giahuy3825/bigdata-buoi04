@@ -1,0 +1,9 @@
+### BT06: ArrDelay trung binh theo DayOfWeek
+$ hdfs dfs -cat /user/hadoopuser/bt06_dow_delay/part-*
+1,9.04,318053
+2,10.68,317277
+3,10.83,315875
+4,10.03,321218
+5,9.41,307781
+6,5.61,278648
+7,8.2,301484

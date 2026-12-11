@@ -1,0 +1,6 @@
+### BT03: So chuyen bi huy theo thang
+$ hdfs dfs -cat /user/hadoopuser/bt03_cancelled_month/part-*
+1,24685
+10,3001
+11,5191
+12,11493

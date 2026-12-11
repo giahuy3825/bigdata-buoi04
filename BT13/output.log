@@ -1,0 +1,7 @@
+### BT13: Top 5 hang ArrDelay TB thap nhat JOIN voi carriers.csv
+$ hdfs dfs -cat /user/hadoopuser/bt13_best5_named/part-*
+AA,American Airlines Inc.,5.85,177709
+WN,Southwest Airlines Co.,6.57,255073
+US,US Airways Inc. (Merged with America West 9/05. Reporting for both starting 10/07.),7.36,520615
+PA (1),Pan American World Airways (1),7.42,16545
+EA,Eastern Air Lines Inc.,9.15,105564

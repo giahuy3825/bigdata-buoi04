@@ -1,0 +1,12 @@
+### BT18: Top 10 san bay den (Dest) dong nhat
+$ hdfs dfs -cat /user/hadoopuser/bt18_top10_dest/part-*
+PIT,100846
+ORD,91929
+SFO,76731
+STL,75564
+PHX,74719
+CLT,71386
+ATL,70042
+LAX,69604
+DEN,55953
+DFW,54771
